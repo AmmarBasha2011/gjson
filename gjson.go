@@ -2234,6 +2234,20 @@ func Get(json, path string) Result {
 		parseArray(c, 0, path[2:])
 	} else {
 		for ; i < len(c.json); i++ {
+			if c.json[i] == '"' {
+				// Skip string literals. The document may be a JSON
+				// string scalar whose text contains '{' or '['.
+				for i++; i < len(c.json); i++ {
+					if c.json[i] == '\\' {
+						i++
+						continue
+					}
+					if c.json[i] == '"' {
+						break
+					}
+				}
+				continue
+			}
 			if c.json[i] == '{' {
 				i++
 				parseObject(c, i, path)
